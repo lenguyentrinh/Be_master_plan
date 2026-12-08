@@ -26,8 +26,9 @@
 - User đăng nhập qua identity provider → nhận credential tạm thời (token/cookie) để app gọi API.
 
 ### 2. API authentication
-- **Secure generation and exchange:** tạo credential trong môi trường an toàn, tốt nhất không export (nhất là public-key). Nếu phải export (thường là symmetric key) thì truyền an toàn, tự động hóa, ít người chạm. Không hard-code credential vào source/repo (commit rồi rất khó xóa sạch, attacker quét repo public).
+- **Secure generation and exchange:** tạo credential trong môi trường an toàn, tốt nhất không export, nhất là credential dạng public key cryptography (cặp khóa, đặc biệt là private key; public key thì phát công khai được). Nếu phải export (thường là symmetric key) thì truyền an toàn, tự động hóa, ít người chạm. Không hard-code credential vào source/repo (commit rồi rất khó xóa sạch, attacker quét repo public).
 - **Secure credential storage:** dùng secrets manager (HSM, cloud KMS) hoặc phần cứng chống giả mạo (USB token, TPM). Tránh "secrets sprawl" (secret rải khắp nơi, khó audit). Lưu bằng phần mềm chỉ chấp nhận cho credential sống ngắn hoặc app giá trị thấp.
+  - HSM = thiết bị phần cứng giữ khóa; cloud KMS = dịch vụ cloud giữ khóa. Private key sinh bên trong và không rời khỏi đó, app chỉ gọi API "ký giúp tôi". Chi tiết: [hsm_kms.md](hsm_kms.md).
 - **Credential lifetime:** đặt thời hạn ngắn nhất phù hợp; tự động rotate/renew khi hết hạn. Credential không lưu an toàn được hoặc không chống replay thì phải làm cho sống ngắn. Tránh long-term access key.
 - **Replay-resistant credentials:** ưu tiên credential dựa trên public key (certificate, signed JWT); theo dõi việc dùng credential và cảnh báo khi bất thường.
 - **Avoid weak authentication methods:** không dùng HTTP Basic auth (Base64 gửi mỗi request) và API key (bearer token dùng chung trong header). Dễ lộ, thường quyền rộng, không hết hạn. Thay bằng signed JWT hoặc certificate.
